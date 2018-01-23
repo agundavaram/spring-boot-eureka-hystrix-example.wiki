@@ -108,6 +108,7 @@
 ### Hystrix
 
 To add circuit-breaker/fallbacks to service end points in a microservice
+
 	1. Edit pom.xml add following dependency
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
@@ -120,23 +121,25 @@ To add circuit-breaker/fallbacks to service end points in a microservice
 ## Creating entities and REST end points
 
 ### Creating POJO
-  make sure they implement Serializable interface
-  if adding a param constructor, make sure to add the default no param constructor as well
-   * In Java, a default no param constructor is provided for every class. However if a constructor is explicitly defined then the default no param constructor is no longer available. 
+  A simple POJO will serve as an entity to save/retrieve perform all REST actions provided the below rules are enforced
+  * Make sure all POJO's implement Serializable interface
+  * If adding a param constructor, make sure to add the default no param constructor as well
+   *  In Java, a default no param constructor is provided for every class. However if a constructor is explicitly defined then the default no param constructor is no longer available. 
    * The no param constructor and getter/setter methods are used by JSON parser to marshal/unamarshall the object 
    * Ensure data fileds are encapsulated i.e. all variables are defined as private and have getter/setter methods to access/change their values
    
 ### Creating REST end points
-   any java class with the @RestController is treated as a rest controller
-   a method with @RequestMapping is treated as a REST end point , accessable by the path defined in @RequestMapping like in below example the path would be http://localhost:8080/award/list/winner/name/nspark
-   @RequestMapping(value = "/award/list/winner/name/{name}", method = RequestMethod.GET)
+   Any java class with the @RestController is treated as a rest controller. A method with @RequestMapping is treated as a REST end point, accessible by the path defined in @RequestMapping. In below example the path would be http://localhost:8080/award/list/winner/name/nspark
+
+  ` @RequestMapping(value = "/award/list/winner/name/{name}", method = RequestMethod.GET)`
    
    In the above example, we are taking name as input. To bind a method param to the incoming value we use the @PathVariable(value="name") where the value indicates the value of the variable "name" in the incoming url
    
    The complete signature of the method will be like below
    
-   `@RequestMapping(value = "/award/list/winner/name/{name}", method = RequestMethod.GET)`
-   `public List<Award> getAwardByWinnerName(@PathVariable(value="name") String nam``e)`
+  ` @RequestMapping(value = "/award/list/winner/name/{name}", method = RequestMethod.GET)` 
+
+   `public List<Award> getAwardByWinnerName(@PathVariable(value="name") String name)`
 
    
 ## Interacting with other microservices 
@@ -144,28 +147,29 @@ To add circuit-breaker/fallbacks to service end points in a microservice
    
    ### Synchronous: 
    
-   1. We need to create a Config class. Any class can be used for configuration as long as the class is annotated with @Configuration. In the example the Config.java class is annotated with @Configuration
+     1. We need to create a Config class. Any class can be used for configuration as long as the class is annotated with @Configuration. In the example the Config.java class is annotated with @Configuration
    
-   2. We need to create a RestTemplate bean like below
-		@LoadBalanced
+     2. We need to create a RestTemplate bean like below
+                @LoadBalanced
 		@Bean
 		public RestTemplate restTemplate() {
 			return new RestTemplate();
 		}
 		
-   3. In the rest controller autowire the rest template like below
+     3. In the rest controller autowire the rest template like below
    
-    @Autowired
-    private RestTemplate restTemplate;
+               @Autowired
+               private RestTemplate restTemplate;
 	
-	Since we defined the rest template bean in the configuration file, Spring will inject the rest template at run time. So all we need to do give the bean defination and autowire the bean into a variable!
+        Since we defined the rest template bean in the configuration file, Spring will inject the rest template at run 
+        time. So all we need to do give the bean definition and autowire the bean into a variable!
  
-    Only microservices that need to interact with another microservice needs to define this configuration
-	In our example, only author-serivce has this defined as only author service is talking to both book-service and award-service
+        Only microservices that need to interact with another microservice needs to define this configuration. In our example, only author-service has this defined as only author service is talking to both book-service and 
+        award-service
 	
-  4. Now that the restTemplate is available to us, we need to make the following call
+     4. Now that the restTemplate is available to us, we need to make the following call
   
-    List<Award> awardsReceived  =  restTemplate.exchange(
+        List<Award> awardsReceived  =  restTemplate.exchange(
 								   "http://award-service/award/list/winner/{name}",
 									HttpMethod.GET,
 									null,
@@ -173,7 +177,7 @@ To add circuit-breaker/fallbacks to service end points in a microservice
 									name).getBody();
    
    
-   ### Asynchro:nous
+   ### Asynchronous
    
    There are multiple ways to do asynchronous calls
    
@@ -187,8 +191,9 @@ To add circuit-breaker/fallbacks to service end points in a microservice
 		}
 		
 		In the controller/service we can then inject this template like below
+
 		@Autowired
-	    private AsyncRestTemplate asyncRestTemplate;
+	        private AsyncRestTemplate asyncRestTemplate;
 		
 		ListenableFuture<ResponseEntity<List<Book>>> future = asyncRestTemplate.exchange(
 		"http://book-service/async/book/author/{name}",
@@ -197,7 +202,7 @@ To add circuit-breaker/fallbacks to service end points in a microservice
 		new ParameterizedTypeReference<List<Book>>() {}, 
 		name);
     	
-    	author.setBooksAuthored(future.get().getBody());
+        	author.setBooksAuthored(future.get().getBody());
    
 	    // Note source: https://stackoverflow.com/a/35293277
 		The response for the asyncRestTemplate exchange method is a ListenableFuture type. The exchange is non-blocking call while the get() method called on the future object is a blocking call
