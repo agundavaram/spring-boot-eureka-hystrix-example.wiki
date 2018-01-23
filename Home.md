@@ -1,11 +1,6 @@
-Welcome to the spring-boot-eureka-hystrix-example wiki!
+## Spring boot configuration for Eureka Server/Client, Hystrix Circuit Breaker
 
-
-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-														     Spring boot configuration for Eureka Server/Client, Hystrix Circuit Breaker
-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
-Eureka Client:
+### Eureka Client:
 	1. If creating a new project which will be a Eureka client
 		Create new spring starter project
 		select eureka discovery client
@@ -19,11 +14,11 @@ Eureka Client:
 		</dependency>
 		
 		* More dependencies might need to be added
-	2. Edit pom
+	2. Edit pom.xml
 		add 
 			<dependency>
-					<groupId>org.springframework.boot</groupId>
-					<artifactId>spring-boot-starter-actuator</artifactId>
+			      <groupId>org.springframework.boot</groupId>
+			      <artifactId>spring-boot-starter-actuator</artifactId>
 			</dependency>
 	 
 	3. Edit application.properties  
@@ -59,7 +54,7 @@ Eureka Client:
 	4. Edit the *Application.java 
        Make sure the *Application class is annotated with @EnableDiscoveryClient	
 
-Eureka Server:
+### Eureka Server:
 	1. If creating a new project which will be a Eureka client
 		Create new spring starter project
 		select eureka server
@@ -99,7 +94,7 @@ Eureka Server:
 	3. Edit the *Application.java 
        Make sure the *Application class is annotated with @EnableEurekaServer	
 		
-Starting the Eureka server/client
+### Starting the Eureka server/client
 
 	1. To start the server, run the *Application.java in the server project as a Spring Boot Application
 		To check if the server is up go to http://localhost:8761/ 
@@ -110,7 +105,7 @@ Starting the Eureka server/client
 		
 	To debug start the clients in debug mode, by debugging the application as a Spring Boot Application (*Application.java -> right click -> Debug -> Spring Boot Application)
 	
-Hystrix
+### Hystrix
 
 To add circuit-breaker/fallbacks to service end points in a microservice
 	1. Edit pom.xml add following dependency
@@ -122,18 +117,16 @@ To add circuit-breaker/fallbacks to service end points in a microservice
 	2. Edit the *Application.java
 	   Make sure the *Application class is annotated with @EnableCircuitBreaker 
 
-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-																	  Creating entities and REST end points
-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+## Creating entities and REST end points
 
-Creating POJO
+### Creating POJO
   make sure they implement Serializable interface
   if adding a param constructor, make sure to add the default no param constructor as well
    * In Java, a default no param constructor is provided for every class. However if a constructor is explicitly defined then the default no param constructor is no longer available. 
    * The no param constructor and getter/setter methods are used by JSON parser to marshal/unamarshall the object 
    * Ensure data fileds are encapsulated i.e. all variables are defined as private and have getter/setter methods to access/change their values
    
-Creating REST end points
+### Creating REST end points
    any java class with the @RestController is treated as a rest controller
    a method with @RequestMapping is treated as a REST end point , accessable by the path defined in @RequestMapping like in below example the path would be http://localhost:8080/award/list/winner/name/nspark
    @RequestMapping(value = "/award/list/winner/name/{name}", method = RequestMethod.GET)
@@ -142,13 +135,14 @@ Creating REST end points
    
    The complete signature of the method will be like below
    
-   @RequestMapping(value = "/award/list/winner/name/{name}", method = RequestMethod.GET)
-   public List<Award> getAwardByWinnerName(@PathVariable(value="name") String name)
+   `@RequestMapping(value = "/award/list/winner/name/{name}", method = RequestMethod.GET)`
+   `public List<Award> getAwardByWinnerName(@PathVariable(value="name") String nam``e)`
+
    
-Interacting with other microservices 
+## Interacting with other microservices 
    To interact with other microservice we need to use a load balancing client and use a rest template like below
    
-   Synchronous: 
+   ### Synchronous: 
    
    1. We need to create a Config class. Any class can be used for configuration as long as the class is annotated with @Configuration. In the example the Config.java class is annotated with @Configuration
    
@@ -179,7 +173,7 @@ Interacting with other microservices
 									name).getBody();
    
    
-   Asynchronous:
+   ### Asynchro:nous
    
    There are multiple ways to do asynchronous calls
    
@@ -248,7 +242,7 @@ Interacting with other microservices
 	   
 	   d. In the controller we can call multiple async methods paralley and wait for all of them to come back before proceeding further. This can be achieved by below code snippet
 	    
-		// We make three calls to get various information related to author
+	// We make three calls to get various information related to author
 		CompletableFuture<Author> authorInfo = authorService.getAuthorDemographics(name);
     	CompletableFuture<Address> addressInfo = authorService.getAuthorAddress(name);
     	CompletableFuture<List<Book>> booksAuthored = authorService.getAuthoredBooks(name);
@@ -264,9 +258,10 @@ Interacting with other microservices
 		When the method being called in annotated as Async, it is best to invoke the method like above. However there might be cases where the expose API we are calling is not annotated to be Async and since we cannot
 		modify the code base, we need to use AsyncRestTemplate to make asynchronous calls
 		
-		Refer to AuthorService.getAuthorDemographics for examples on how to add callbacks to asychronous calls
+		Refer to AuthorService.getAuthorDemographics for examples on how to add callbacks to asynchronous calls
+
    
-Adding Hystrix fallback
+### Adding Hystrix fallback
 
 	To add a fallback method to a service end points we need to do the following
 	
