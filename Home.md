@@ -15,7 +15,7 @@
 		
 		* More dependencies might need to be added
 		
-	2. Edit pom.xml to add the following depedency
+	2. Edit pom.xml to add the following dependency
 			 
 			<dependency>
 			      <groupId>org.springframework.boot</groupId>
@@ -141,9 +141,9 @@ To add circuit-breaker/fallbacks to service end points in a microservice
 	2. Add the Configuration file for Swagger
 		   The configuration file for Swagger must have the below annotations
 		   a. @Configuration
-	      b. @EnableSwagger2
+	           b. @EnableSwagger2
 	      
-	      In the example look at SwaggerConfig for more information
+	      In the example look at SwaggerConfig for more information	   
 
 ## Creating entities and REST end points
 
@@ -345,11 +345,15 @@ To add Swagger documentation to REST end points add the following annotations to
 	 @Api(value="Author Information", description="This provides the API for retrieving author information")
 	 
 	 2. To add more information to the default documentation generated, we can use the below annotations at method level
-	 @ApiOperation(value = "View a list of available products", response = Iterable.class)
-    @ApiResponses(value = {
-					            @ApiResponse(code = 200, message = "Successfully retrieved list"),
-					            @ApiResponse(code = 401, message = "You are not authorized to view the resource"),
-					            @ApiResponse(code = 403, message = "Accessing the resource you were trying to reach is forbidden"),
-					            @ApiResponse(code = 404, message = "The resource you were trying to reach is not found")
-                          }
-   					  )
+	 @ApiOperation(value = "View author information including books authored and awards received given author name", response = Author.class)
+	 @ApiResponses(value = {
+            @ApiResponse(code = 200, message = "Successfully retrieved author"),
+            @ApiResponse(code = 401, message = "You are not authorized to view the resource"),
+            @ApiResponse(code = 403, message = "Accessing the resource you were trying to reach is forbidden"),
+            @ApiResponse(code = 404, message = "The resource you were trying to reach is not found")
+    }
+    )
+     
+     
+	Once the author-service is up the documentation should be available at
+	http://localhost:8092/swagger-ui.html
